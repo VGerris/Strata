@@ -73,7 +73,7 @@ endif()
 
 add_custom_command(
   OUTPUT "${_ink_hip_obj}"
-  COMMAND "${STRATA_HIP_CXX}" -x hip -c -O3 -std=c++20
+  COMMAND "${STRATA_HIP_CXX}" -x hip -include __clang_hip_runtime_wrapper.h -c -O3 -std=c++20
           ${_ink_hip_arch_flags}
           ${_ink_hip_extra_flags}
           ${_ink_hip_inc}

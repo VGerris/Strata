@@ -10788,6 +10788,23 @@ def shape_engine_step(a, gpu, vision, *, hip: bool = False, cuda_tk=None):
     separate component next to the Strata engine (shape_engine_fetch); with `--build` outside CONTROL mode, compiles `strata-hy4` / `strata-inkling` locally (#6588)."""
     shape = SHAPE_ENGINE["shape"]
     llama = llama_cpp_if_here()
+
+    # Explicit local Q4-lite engine override (isolated from normal components).
+    local_q4 = os.environ.get("STRATA_Q4_LITE_EXE")
+    if shape == "q4_lite" and local_q4:
+        exe = Path(local_q4).expanduser().resolve()
+        if not exe.is_file() or not os.access(exe, os.X_OK):
+            fail(f"Local Q4-lite executable is missing or not executable: {exe}")
+        eng = exe.parent
+        build_file = eng / "BUILD.json"
+        meta = json.loads(build_file.read_text()) if build_file.is_file() else {
+            "version": "local-q4-lite", "backend": "hip",
+            "source": "local", "shape": shape
+        }
+        SHAPE_ENGINE["local_exe"] = str(exe)
+        ok(f"Using local Q4-lite engine: {exe}")
+        return llama, eng, meta, [], gpu, "none"
+
     if getattr(a, "build", False) and not CONTROL:
         from strata_control import shape_engine
         if shape in (shape_engine.HY4_SHAPE, shape_engine.INKLING_SHAPE, shape_engine.LING32_SHAPE):
