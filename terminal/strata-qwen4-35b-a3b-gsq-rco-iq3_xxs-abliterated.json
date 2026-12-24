@@ -55,7 +55,8 @@
     "STRATA_PLE_BATCH": "1",
     "STRATA_SH_STREAM": "1",
     "STRATA_HIP_PROMPT_F16": "1",
-    "STRATA_PF_GEMM": "1"
+    "STRATA_PF_GEMM": "1",
+    "STRATA_SELECT_F16_EXACT": "1"
   },
   "port": 8080,
   "drafting": "off",
